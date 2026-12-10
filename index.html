@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>健康診断ツール - 体温チェック</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background-color: #ffffff;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 24px;
+    }
+    .input-group {
+      margin-bottom: 20px;
+    }
+    input[type="number"] {
+      width: 140px;
+      padding: 10px;
+      font-size: 20px;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+    }
+    input[type="number"]:focus {
+      border-color: #3b82f6;
+    }
+    .unit {
+      font-size: 18px;
+      margin-left: 6px;
+      color: #555;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      background-color: #3b82f6;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #2563eb;
+    }
+    .result-box {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 8px;
+      display: none;
+    }
+    .status-text {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .advice-text {
+      font-size: 14px;
+      margin: 0;
+    }
+    /* 判定ごとの色設定 */
+    .high {
+      background-color: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #f87171;
+    }
+    .normal {
+      background-color: #dcfce7;
+      color: #16a34a;
+      border: 1px solid #4ade80;
+    }
+    .low {
+      background-color: #e0f2fe;
+      color: #0284c7;
+      border: 1px solid #38bdf8;
+    }
+    .error {
+      background-color: #fef3c7;
+      color: #d97706;
+      border: 1px solid #fbbf24;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>体温健康チェック</h1>
+    
+    <div class="input-group">
+      <input type="number" id="tempInput" step="0.1" min="30.0" max="45.0" placeholder="36.5">
+      <span class="unit">℃</span>
+    </div>
+
+    <button onclick="checkTemperature()">判定する</button>
+
+    <div id="resultBox" class="result-box">
+      <div id="statusText" class="status-text"></div>
+      <p id="adviceText" class="advice-text"></p>
+    </div>
+  </div>
+
+  <script>
+    function checkTemperature() {
+      const input = document.getElementById('tempInput').value;
+      const temp = parseFloat(input);
+      const resultBox = document.getElementById('resultBox');
+      const statusText = document.getElementById('statusText');
+      const adviceText = document.getElementById('adviceText');
+
+      // クラスをリセット
+      resultBox.className = 'result-box';
+      resultBox.style.display = 'block';
+
+      // 未入力や異常値のチェック
+      if (isNaN(temp) || temp < 30.0 || temp > 45.0) {
+        resultBox.classList.add('error');
+        statusText.textContent = '入力エラー';
+        adviceText.textContent = '30.0℃〜45.0℃の間で正しい体温を入力してください。';
+        return;
+      }
+
+      // 体温の判定ロジック（基準値は必要に応じて変更可能）
+      if (temp >= 37.5) {
+        resultBox.classList.add('high');
+        statusText.textContent = '高め';
+        adviceText.textContent = '発熱の可能性があります。無理をせず安静にしてください。';
+      } else if (temp < 36.0) {
+        resultBox.classList.add('low');
+        statusText.textContent = '低め';
+        adviceText.textContent = '体が冷えています。温かい飲み物や服装で体温を上げましょう。';
+      } else {
+        resultBox.classList.add('normal');
+        statusText.textContent = '良好';
+        adviceText.textContent = '平熱の範囲内です。今日も一日健やかにお過ごしください。';
+      }
+    }
+
+    // Enterキーでも判定できるようにする
+    document.getElementById('tempInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        checkTemperature();
+      }
+    });
+  </script>
+
+</body>
+</html>
